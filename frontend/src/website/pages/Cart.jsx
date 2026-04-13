@@ -1,22 +1,52 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { CartContext } from "../context/CartContext";
 import { AuthContext } from "../context/AuthContext";
 import { Trash2, ShoppingBag, ArrowRight, ChevronRight } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 
 const CartPage = () => {
-  const { cart, removeFromCart } = useContext(CartContext);
-  const { isLoggedIn, openAuthModal } = useContext(AuthContext);
+  const { cart: localCart, removeFromCart } = useContext(CartContext);
+  const { isLoggedIn, openAuthModal, user } = useContext(AuthContext);
   const navigate = useNavigate();
 
+  // ✅ DB Cart
+  const [dbCart, setDbCart] = useState([]);
+
+  // ✅ FETCH CART FROM DB
+  useEffect(() => {
+    const fetchCart = async () => {
+      if (!user?.email) return;
+
+      try {
+        const res = await fetch(
+          `http://192.168.1.37:8000/api/cart/?email=${user.email}`
+        );
+        const data = await res.json();
+
+        if (res.ok) {
+          setDbCart(data.data || []);
+        }
+      } catch (err) {
+        console.error("Fetch error:", err);
+      }
+    };
+
+    fetchCart();
+  }, [user]);
+
+  // ✅ USE DB CART (fallback to local if needed)
+  const cart = dbCart.length > 0 ? dbCart : localCart;
+
+  // ✅ TOTAL
   const total = cart.reduce((sum, item) => {
-    // Handle both string "$99" and number 6999 formats
-    const priceValue = typeof item.price === "string"
-      ? parseInt(item.price.replace(/[^0-9]/g, ""))
-      : item.price;
+    const priceValue =
+      typeof item.price === "string"
+        ? parseInt(item.price.replace(/[^0-9]/g, ""))
+        : item.price;
     return sum + (priceValue || 0);
   }, 0);
 
+  // ✅ CHECKOUT
   const handleCheckout = () => {
     if (!isLoggedIn) {
       openAuthModal();
@@ -25,6 +55,23 @@ const CartPage = () => {
     }
   };
 
+  // ✅ DELETE FROM DB
+  const handleDelete = async (id, title) => {
+    try {
+      // delete from backend
+      await fetch(`http://192.168.1.37:8000/api/deletecart/${id}/`, {
+        method: "DELETE",
+      });
+
+      // update UI
+      setDbCart((prev) => prev.filter((item) => item.id !== id));
+
+      // optional: also remove local
+      removeFromCart(title);
+    } catch (err) {
+      console.error("Delete error:", err);
+    }
+  };
   return (
     <>
       <div className="min-h-screen bg-slate-50 pt-32 pb-20">
@@ -106,7 +153,7 @@ md:w-24 md:h-24 md:rounded-2xl">
                     </div>
 
                     <button
-                      onClick={() => removeFromCart(item.title)}
+                      onClick={() => handleDelete(item.id, item.title)}
                       className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all group/btn md:p-4 md:rounded-2xl"
                     >
                       <Trash2 size={20} className="group-hover/btn:scale-110 transition-transform" />

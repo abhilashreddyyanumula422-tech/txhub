@@ -54,19 +54,19 @@ const Navbar = () => {
       }
       try {
         const [enrollmentRes, liveRes] = await Promise.all([
-          fetch(`http://192.168.1.49:8000/api/enrollments/?email=${user.email}`),
-          fetch(`http://192.168.1.49:8000/api/live/`)
+          fetch(`http://192.168.1.37:8000/api/enrollments/?email=${user.email}`),
+          fetch(`http://192.168.1.37:8000/api/live/`)
         ]);
 
         if (enrollmentRes.ok && liveRes.ok) {
           const enrollData = await enrollmentRes.json();
           const liveData = await liveRes.json();
-          
+
           const enrollments = enrollData.data || [];
           const enrolledTitles = enrollments.map(e => e.title);
-          
+
           const activeSessions = liveData.filter(session => enrolledTitles.includes(session.targetCourse));
-          
+
           if (activeSessions.length > 0) {
             setHasLiveSession(true);
           } else {
@@ -151,7 +151,7 @@ const Navbar = () => {
 
         {/* ACTIONS */}
         <div className="flex items-center gap-2 sm:gap-4">
-          
+
           {/* Smart Live Blinker (Desktop + Mobile) */}
           {hasLiveSession && (
             <button
@@ -432,7 +432,7 @@ const Navbar = () => {
                     className="flex items-center justify-center gap-3 px-6 py-4 text-base font-black text-red-600 bg-red-50 rounded-2xl active:scale-95 transition-all"
                   >
                     <LogOut size={20} />
-                     Logout
+                    Logout
                   </button>
                 </div>
               </div>

@@ -56,7 +56,7 @@ const ForgotPassword = () => {
     setError("");
 
     try {
-      const resp = await fetch("http://192.168.1.49:8000/api/forgot-password/", {
+      const resp = await fetch("http://192.168.1.37:8000/api/forgot-password/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, action: "request" }),
@@ -91,7 +91,7 @@ const ForgotPassword = () => {
     setError("");
 
     try {
-      const resp = await fetch("http://192.168.1.49:8000/api/forgot-password/", {
+      const resp = await fetch("http://192.168.1.37:8000/api/forgot-password/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -127,7 +127,7 @@ const ForgotPassword = () => {
     setError("");
 
     try {
-      const resp = await fetch("http://192.168.1.49:8000/api/forgot-password/", {
+      const resp = await fetch("http://192.168.1.37:8000/api/forgot-password/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -213,8 +213,8 @@ const ForgotPassword = () => {
                   }}
                   placeholder="Email Address"
                   className={`w-full pl-12 pr-4 py-4 rounded-2xl outline-none transition-all font-medium ${fieldErrors.email
-                      ? 'bg-red-50 border border-red-200 text-red-900 placeholder:text-red-300'
-                      : 'bg-gray-100/80 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-gray-700'
+                    ? 'bg-red-50 border border-red-200 text-red-900 placeholder:text-red-300'
+                    : 'bg-gray-100/80 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-gray-700'
                     }`}
                 />
               </div>
@@ -273,8 +273,8 @@ const ForgotPassword = () => {
                   }}
                   placeholder="New Password"
                   className={`w-full pl-12 pr-12 py-4 rounded-2xl outline-none transition-all font-medium ${fieldErrors.newPassword
-                      ? 'bg-red-50 border border-red-200 text-red-900'
-                      : 'bg-gray-100/80 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-gray-700'
+                    ? 'bg-red-50 border border-red-200 text-red-900'
+                    : 'bg-gray-100/80 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-gray-700'
                     }`}
                 />
                 <button
@@ -302,8 +302,8 @@ const ForgotPassword = () => {
                   }}
                   placeholder="Confirm New Password"
                   className={`w-full pl-12 pr-12 py-4 rounded-2xl outline-none transition-all font-medium ${fieldErrors.confirmPassword
-                      ? 'bg-red-50 border border-red-200 text-red-900'
-                      : 'bg-gray-100/80 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-gray-700'
+                    ? 'bg-red-50 border border-red-200 text-red-900'
+                    : 'bg-gray-100/80 focus:ring-2 focus:ring-blue-500/20 focus:bg-white text-gray-700'
                     }`}
                 />
                 <button

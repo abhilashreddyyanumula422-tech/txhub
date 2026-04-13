@@ -16,6 +16,76 @@ import {
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 
+const CountdownTimer = ({ dateStr, timeStr }) => {
+  const [timeLeft, setTimeLeft] = useState("");
+
+  useEffect(() => {
+    if (!dateStr || !timeStr) return;
+
+    const createTargetDate = () => {
+      const [year, month, day] = dateStr.split('-');
+      const [hours, minutes, seconds] = timeStr.split(':');
+      
+      const target = new Date();
+      target.setFullYear(parseInt(year, 10), parseInt(month, 10) - 1, parseInt(day, 10));
+      target.setHours(parseInt(hours, 10), parseInt(minutes, 10) || 0, parseInt(seconds, 10) || 0, 0);
+      return target;
+    };
+
+    const targetDate = createTargetDate();
+
+    const updateTimer = () => {
+      const now = new Date();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        if (diff > -7200000) { 
+          setTimeLeft("Live Now");
+        } else {
+          setTimeLeft("Class Ended");
+        }
+        return false;
+      }
+
+      const h = Math.floor(diff / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+      setTimeLeft(`${h}h : ${m}m : ${s}s`);
+      return true;
+    };
+
+    if (updateTimer()) {
+      const intervalId = setInterval(() => {
+        if (!updateTimer()) clearInterval(intervalId);
+      }, 1000);
+      return () => clearInterval(intervalId);
+    }
+  }, [dateStr, timeStr]);
+
+  if (!timeLeft) return null;
+
+  return (
+    <div className="w-full lg:w-auto px-4 py-2 mt-2 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center justify-center gap-2">
+      {timeLeft === "Live Now" ? (
+        <>
+          <div className="w-2 h-2 bg-rose-500 rounded-full animate-ping"></div>
+          <span className="text-[10px] font-black text-rose-600 uppercase tracking-widest">{timeLeft}</span>
+        </>
+      ) : timeLeft === "Class Ended" ? (
+        <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{timeLeft}</span>
+      ) : (
+        <>
+          <Clock size={12} className="text-indigo-500" />
+          <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">
+            Starts in {timeLeft}
+          </span>
+        </>
+      )}
+    </div>
+  );
+};
+
 const MyCourses = () => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -35,10 +105,10 @@ const MyCourses = () => {
 
       try {
         const [enrollmentRes, resourceRes, liveRes, recordedRes] = await Promise.all([
-          fetch(`http://192.168.1.49:8000/api/enrollments/?email=${user.email}`),
-          fetch(`http://192.168.1.49:8000/api/resource/`),
-          fetch(`http://192.168.1.49:8000/api/live/`),
-          fetch(`http://192.168.1.49:8000/api/recorded/`)
+          fetch(`http://192.168.1.37:8000/api/enrollments/?email=${user.email}`),
+          fetch(`http://192.168.1.37:8000/api/resource/`),
+          fetch(`http://192.168.1.37:8000/api/live/`),
+          fetch(`http://192.168.1.37:8000/api/recorded/`)
         ]);
 
         const enrollmentData = await enrollmentRes.json();
@@ -261,6 +331,7 @@ const MyCourses = () => {
                               <Video size={16} /> Join Class
                             </a>
                             <p className="text-[10px] font-bold text-slate-500 flex items-center lg:justify-end gap-1"><Clock size={10} /> {courseLiveClasses[0].date} {courseLiveClasses[0].time ? `• ${courseLiveClasses[0].time}` : ''}</p>
+                            <CountdownTimer dateStr={courseLiveClasses[0].date} timeStr={courseLiveClasses[0].time} />
                           </>
                         ) : (
                           <button disabled className="flex items-center justify-center gap-2 w-full lg:w-auto px-6 py-3 bg-slate-50 text-slate-400 rounded-xl font-black text-[10px] uppercase tracking-widest cursor-not-allowed border border-slate-100">
@@ -287,14 +358,14 @@ const MyCourses = () => {
                           </div>
                         </div>
                         <button
-                          onClick={() => navigate("/checkout", { 
-                            state: { 
-                              items: [{ 
-                                title: enrollment.title, 
+                          onClick={() => navigate("/checkout", {
+                            state: {
+                              items: [{
+                                title: enrollment.title,
                                 price: enrollment.total_fee - enrollment.amount_paid,
                                 mode: "Online Completion"
-                              }] 
-                            } 
+                              }]
+                            }
                           })}
                           className="w-full md:w-auto px-6 py-3 bg-rose-600 text-white font-black text-[10px] uppercase tracking-widest rounded-2xl hover:bg-rose-700 transition-all shadow-xl shadow-rose-200"
                         >

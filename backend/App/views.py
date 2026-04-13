@@ -412,3 +412,171 @@ def delete_resource(request, pk):
     except Resource.DoesNotExist:
         return Response({"error": "Resource not found"}, status=status.HTTP_404_NOT_FOUND)
 
+
+
+# views.py
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Cart
+from .serializers import CartSerializer
+
+@api_view(['POST'])
+def add_to_cart(request):
+    email = request.data.get("email")
+    course_id = request.data.get("course_id")
+
+    # ✅ prevent duplicate
+    if Cart.objects.filter(email=email, course_id=course_id).exists():
+        return Response({"message": "Already in cart"}, status=200)
+
+    serializer = CartSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response({"message": "Added to cart"}, status=201)
+
+    return Response(serializer.errors, status=400)
+
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Cart
+from .serializers import CartSerializer
+
+
+@api_view(['GET'])
+def get_cart(request):
+    email = request.GET.get('email')
+
+    if not email:
+        return Response({"error": "Email required"}, status=400)
+
+    items = Cart.objects.filter(email=email)
+    serializer = CartSerializer(items, many=True)
+
+    return Response({"data": serializer.data}, status=200)
+
+
+
+@api_view(['DELETE'])
+def delete_cart(request, id):
+    try:
+        item = Cart.objects.get(id=id)
+        item.delete()
+        return Response({"message": "Deleted successfully"}, status=200)
+    except Cart.DoesNotExist:
+        return Response({"error": "Item not found"}, status=404)
+    
+
+@api_view(['DELETE'])
+def clear_cart(request):
+    email = request.GET.get('email')
+
+    if not email:
+        return Response({"error": "Email required"}, status=400)
+
+    Cart.objects.filter(email=email).delete()
+
+    return Response({"message": "Cart cleared"}, status=200)
+
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Student, Enrollment
+from collections import Counter
+
+from collections import Counter
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+ 
+COURSE_CATEGORIES = [
+    "React Full Stack Development",
+    "UI/UX Design",
+    "AI/ML",
+    "Testing",
+    "Devops",
+    "Data Science",
+    "Soft Skills"
+]
+ 
+ 
+def normalize_course(name):
+    if not name:
+        return None
+ 
+    name = name.lower().strip()
+ 
+    # ✅ FULL STACK
+    if "full" in name or "react" in name:
+        return "React Full Stack Development"
+ 
+    # ✅ UI/UX
+    elif "ui" in name or "ux" in name:
+        return "UI/UX Design"
+ 
+    # ✅ AI/ML (FIXED STRONG MATCH)
+    elif (
+        "ai/ml" in name or
+        "ai ml" in name or
+        "aiml" in name or
+        "machine learning" in name or
+        "artificial intelligence" in name or
+        ("ai" in name and "ml" in name)
+    ):
+        return "AI/ML"
+ 
+    # ✅ TESTING
+    elif "test" in name or "qa" in name:
+        return "Testing"
+ 
+    # ✅ DEVOPS
+    elif "devops" in name or "dev ops" in name:
+        return "Devops"
+ 
+    # ✅ DATA SCIENCE
+    elif "data" in name:
+        return "Data Science"
+ 
+    # ✅ SOFT SKILLS
+    elif "soft" in name:
+        return "Soft Skills"
+ 
+    return None
+ 
+@api_view(['GET'])
+def dashboard_counts(request):
+ 
+    total_students = Student.objects.count()
+    total_enrollments = Enrollment.objects.count()
+    total_users = total_students + total_enrollments
+ 
+    # -----------------------------
+    # ✅ Initialize category counts
+    # -----------------------------
+    course_counts = {category: 0 for category in COURSE_CATEGORIES}
+ 
+    # -----------------------------
+    # ✅ Student Courses
+    # -----------------------------
+    for course in Student.objects.values_list('courseSpecialization', flat=True):
+        normalized = normalize_course(course)
+        if normalized:
+            course_counts[normalized] += 1
+ 
+    # -----------------------------
+    # ✅ Enrollment Courses
+    # -----------------------------
+    for enroll in Enrollment.objects.all():
+        if isinstance(enroll.items, list):
+            for item in enroll.items:
+                title = item.get("title") or item.get("name")
+                normalized = normalize_course(title)
+                if normalized:
+                    course_counts[normalized] += 1
+ 
+    return Response({
+        "total_students": total_students,
+        "total_enrollments": total_enrollments,
+        "total_users": total_users,
+        "course_counts": course_counts
+    })

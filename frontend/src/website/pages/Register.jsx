@@ -22,41 +22,36 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
 
+  const validateField = (name, value, currentForm) => {
+    let errMsg = "";
+    if (name === "full_name") {
+      if (!value.trim()) errMsg = "Full name is required";
+      else if (value.trim().length < 3) errMsg = "Name must be at least 3 characters";
+    } else if (name === "email") {
+      if (!value.trim()) errMsg = "Email address is required";
+      else if (!/^[^\s@]+@gmail\.com$/.test(value)) errMsg = "Email must end with @gmail.com";
+    } else if (name === "phone") {
+      if (!value.trim()) errMsg = "Phone number is required";
+      else if (!/^[6-9]\d{9}$/.test(value)) errMsg = "Enter a valid 10-digit mobile number starting with 6-9";
+    } else if (name === "password") {
+      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+      if (!value) errMsg = "Password is required";
+      else if (!passwordRegex.test(value)) errMsg = "Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char";
+    } else if (name === "confirm_password") {
+      if (!value) errMsg = "Confirmation is required";
+      else if (value !== currentForm.password) errMsg = "Passwords do not match";
+    }
+    return errMsg;
+  };
+
   // 🔥 VALIDATION FUNCTION
   const validate = () => {
     let newErrors = {};
 
-    if (!form.full_name.trim()) {
-      newErrors.full_name = "Full name is required";
-    } else if (form.full_name.trim().length < 3) {
-      newErrors.full_name = "Name must be at least 3 characters";
-    }
-
-    if (!form.email.trim()) {
-      newErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = "Please enter a valid email address";
-    }
-
-    if (!form.phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    } else if (!/^[6-9]\d{9}$/.test(form.phone)) {
-      newErrors.phone = "Enter a valid 10-digit mobile number";
-    }
-
-    if (!form.password) {
-      newErrors.password = "Password is required";
-    } else if (form.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
-    } else if (!/(?=.*[0-9])/.test(form.password)) {
-      newErrors.password = "Password must contain at least one number";
-    }
-
-    if (!form.confirm_password) {
-      newErrors.confirm_password = "Confirmation is required";
-    } else if (form.password !== form.confirm_password) {
-      newErrors.confirm_password = "Passwords do not match";
-    }
+    Object.keys(form).forEach(key => {
+      const err = validateField(key, form[key], form);
+      if (err) newErrors[key] = err;
+    });
 
     setErrors(newErrors);
 
@@ -68,10 +63,26 @@ const Register = () => {
   };
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    let { name, value } = e.target;
 
-    // remove error while typing
-    setErrors({ ...errors, [e.target.name]: "" });
+    if (name === 'full_name') {
+      value = value.replace(/[^a-zA-Z\s]/g, '').slice(0, 30);
+    } else if (name === 'phone') {
+      value = value.replace(/\D/g, '').slice(0, 10);
+    }
+
+    const newForm = { ...form, [name]: value };
+    setForm(newForm);
+
+    const errMsg = validateField(name, value, newForm);
+
+    setErrors(prev => {
+      const updatedErrors = { ...prev, [name]: errMsg };
+      if (name === 'password' && newForm.confirm_password) {
+        updatedErrors.confirm_password = validateField('confirm_password', newForm.confirm_password, newForm);
+      }
+      return updatedErrors;
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -82,7 +93,7 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const res = await fetch("http://192.168.1.49:8000/api/register/", {
+      const res = await fetch("http://192.168.1.37:8000/api/register/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form)

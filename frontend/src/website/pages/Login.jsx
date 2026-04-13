@@ -65,7 +65,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://192.168.1.49:8000/api/verify/", {
+      const response = await fetch("http://192.168.1.37:8000/api/verify/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -105,7 +105,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const res = await fetch("http://192.168.1.49:8000/api/auth/google/", {
+      const res = await fetch("http://192.168.1.37:8000/api/auth/google/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -186,8 +186,8 @@ const Login = () => {
                   onChange={handleChange}
                   placeholder="Email Address"
                   className={`w-full pl-12 pr-4 py-4 rounded-2xl outline-none transition-all font-medium border ${errors.email
-                      ? 'bg-red-50/50 border-red-200 focus:ring-red-500/10 text-red-900 placeholder:text-red-300'
-                      : 'bg-gray-100/80 border-transparent focus:ring-blue-500/20 focus:bg-white text-gray-700 placeholder:text-gray-400'
+                    ? 'bg-red-50/50 border-red-200 focus:ring-red-500/10 text-red-900 placeholder:text-red-300'
+                    : 'bg-gray-100/80 border-transparent focus:ring-blue-500/20 focus:bg-white text-gray-700 placeholder:text-gray-400'
                     }`}
                 />
               </div>
@@ -209,8 +209,8 @@ const Login = () => {
                   onChange={handleChange}
                   placeholder="Password"
                   className={`w-full pl-12 pr-12 py-4 rounded-2xl outline-none transition-all font-medium border ${errors.password
-                      ? 'bg-red-50/50 border-red-200 focus:ring-red-500/10 text-red-900 placeholder:text-red-300'
-                      : 'bg-gray-100/80 border-transparent focus:ring-blue-500/20 focus:bg-white text-gray-700 placeholder:text-gray-400'
+                    ? 'bg-red-50/50 border-red-200 focus:ring-red-500/10 text-red-900 placeholder:text-red-300'
+                    : 'bg-gray-100/80 border-transparent focus:ring-blue-500/20 focus:bg-white text-gray-700 placeholder:text-gray-400'
                     }`}
                 />
                 <button

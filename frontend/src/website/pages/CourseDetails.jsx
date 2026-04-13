@@ -5,7 +5,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
 import { AuthContext } from "../context/AuthContext";
-import { Star, CheckCircle, Clock, Calendar, MapPin, Globe, BookOpen, GraduationCap, ArrowRight, Video } from "lucide-react";
+import { Star, CheckCircle, Clock, Calendar, MapPin, Globe, BookOpen, GraduationCap, ArrowRight, Video, Lock } from "lucide-react";
 import awsImg from "../assets/aws.jpg";
 import javaImg from "../assets/java_full.jpg";
 import reactImg from "../assets/react_full.jpg";
@@ -248,7 +248,7 @@ const CourseDetails = () => {
     const fetchEnrollmentsAndLive = async () => {
       // 1. Fetch live classes globally
       try {
-        const liveRes = await fetch(`http://192.168.1.49:8000/api/live/`);
+        const liveRes = await fetch(`http://192.168.1.37:8000/api/live/`);
         if (liveRes.ok) {
           const liveData = await liveRes.json();
           setCourseLiveSessions(liveData);
@@ -258,7 +258,7 @@ const CourseDetails = () => {
       // 2. Fetch Enrollments
       if (!user?.email) return;
       try {
-        const response = await fetch(`http://192.168.1.49:8000/api/enrollments/?email=${user.email}`);
+        const response = await fetch(`http://192.168.1.37:8000/api/enrollments/?email=${user.email}`);
         const data = await response.json();
         if (response.ok) setEnrollments(data.data || []);
       } catch (err) { console.error("Enrollment check failed"); }
@@ -286,8 +286,8 @@ const CourseDetails = () => {
   }
 
   const added = isInCart(course.title);
-  const enrolled = enrollments.some(e => 
-    (e.title && (e.title.includes(course.title) || course.title.includes(e.title))) || 
+  const enrolled = enrollments.some(e =>
+    (e.title && (e.title.includes(course.title) || course.title.includes(e.title))) ||
     (e.items && e.items.some(item => item.id === course.id))
   );
 
@@ -411,13 +411,13 @@ const CourseDetails = () => {
                       <span className="relative flex h-4 w-4">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-4 w-4 bg-rose-500 border-2 border-white"></span>
-                      </span> 
+                      </span>
                       Active Live Broadcasts
                     </h2>
                     <p className="text-blue-100 font-medium">Join scheduled interactive sessions led by industry experts.</p>
                   </div>
                 </div>
-                
+
                 <div className="mt-8 space-y-4 relative z-10">
                   {activeLiveSessions.map((session, idx) => (
                     <div key={idx} className="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -430,9 +430,9 @@ const CourseDetails = () => {
                           <Calendar size={16} /> {session.date}
                         </div>
                         {session.time && (
-                           <div className="flex items-center gap-2 bg-black/20 px-3 py-1.5 rounded-lg text-sm font-bold">
-                             <Clock size={16} /> {session.time}
-                           </div>
+                          <div className="flex items-center gap-2 bg-black/20 px-3 py-1.5 rounded-lg text-sm font-bold">
+                            <Clock size={16} /> {session.time}
+                          </div>
                         )}
                         {enrolled ? (
                           <a href={session.link} target="_blank" rel="noreferrer" className="px-5 py-2.5 bg-white text-blue-600 rounded-xl font-bold hover:scale-105 transition-transform flex items-center gap-2 shadow-xl shrink-0">

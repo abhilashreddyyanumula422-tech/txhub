@@ -18,62 +18,76 @@ class AdminUser(models.Model):
     def __str__(self):
         return self.email
 
+from django.db import models
 
-
- 
 class Student(models.Model):
+
+    # 🔹 Choices (keep for controlled fields)
     ENROLLMENT_CHOICES = [
-        ("Course", "Course"),
+        ("Training", "Training"),
         ("Internship", "Internship"),
-        ("Course+Internship", "Course+Internship"),
+        ("Training+Internship", "Training+Internship"),
     ]
- 
-    DEGREE_CHOICES = [
-        ("B.Tech", "B.Tech"),
-        ("B.E", "B.E"),
-        ("M.Tech", "M.Tech"),
-        ("BCA", "BCA"),
+
+    MODE_CHOICES = [
+        ("Online", "Online"),
+        ("Offline", "Offline"),
+        ("Hybrid", "Hybrid"),
     ]
- 
-    YEAR_CHOICES = [
-        ("2024", "2024"),
-        ("2025", "2025"),
-        ("2026", "2026"),
-        ("2027", "2027"),
-    ]
- 
+
     PAYMENT_STATUS_CHOICES = [
         ("Paid", "Paid"),
         ("Pending", "Pending"),
     ]
- 
+
     # 🔹 Basic Info
     name = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    # phone = models.CharField(max_length=15)
+    phone = models.CharField(max_length=15, default="0000000000")
     password = models.CharField(max_length=255)
- 
+
     # 🔹 Academic Info
     collegeName = models.CharField(max_length=200, blank=True, null=True)
     branch = models.CharField(max_length=100, blank=True, null=True)
-    degreeType = models.CharField(max_length=20, choices=DEGREE_CHOICES, default="B.Tech")
+
+    # ✅ Flexible (no dropdown restriction)
+    degreeType = models.CharField(max_length=50)  
+    passOutYear = models.CharField(max_length=10)
+
     cgpa = models.DecimalField(max_digits=4, decimal_places=2, blank=True, null=True)
-    passOutYear = models.CharField(max_length=10, choices=YEAR_CHOICES, default="2026")
- 
+
     # 🔹 Course Info
-    enrollmentType = models.CharField(max_length=20, choices=ENROLLMENT_CHOICES, default="Course")
+    enrollmentType = models.CharField(
+        max_length=30,
+        choices=ENROLLMENT_CHOICES,
+        default="Training"
+    )
+
+    courseSpecialization = models.CharField(
+    max_length=100,
+    default="Not Specified"
+)
+
+    mode = models.CharField(
+        max_length=20,
+        choices=MODE_CHOICES,
+        default="Online"
+    )
+
     couponCode = models.CharField(max_length=50, blank=True, null=True)
- 
+
     # 🔹 Payment
-    paymentStatus = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default="Pending")
- 
+    paymentStatus = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default="Pending"
+    )
+
     # 🔹 Meta
     created_at = models.DateTimeField(auto_now_add=True)
- 
+
     def __str__(self):
         return f"{self.name} ({self.email})"
-   
-from django.db import models
  
 class Enrollment(models.Model):
     ENROLLMENT_CHOICES = [
@@ -182,13 +196,31 @@ class Enrollment(models.Model):
         return f"{self.user} - ₹{self.amount_paid}/{self.total_fee} ({self.payment_status})"
 
  
+# COURSE_CHOICES = [
+#     ('All Courses', 'All Courses'),
+#     ('React Full Stack Development', 'React Full Stack Development'),
+#     ('Java Full Stack', 'Java Full Stack'),
+#     ('Python Development', 'Python Development'),
+#     ('MERN Stack', 'MERN Stack'),
+#     ('SQL & Data Analytics', 'SQL & Data Analytics'),
+# ]
+
 COURSE_CHOICES = [
     ('All Courses', 'All Courses'),
     ('React Full Stack Development', 'React Full Stack Development'),
-    ('Java Full Stack', 'Java Full Stack'),
-    ('Python Development', 'Python Development'),
-    ('MERN Stack', 'MERN Stack'),
-    ('SQL & Data Analytics', 'SQL & Data Analytics'),
+    ('Software Development', 'Software Development'),
+    ('Testing', 'Testing'),
+    ('UI/UX Design', 'UI/UX Design'),
+
+    # ✅ Accept BOTH formats
+    ('Devops', 'Devops'),
+    ('DevOps', 'DevOps'),
+
+    ('AI/ML', 'AI/ML'),
+    ('AL/ML', 'AL/ML'),  # ✅ allow frontend mistake
+
+    ('Data Science', 'Data Science'),
+    ('Soft Skills', 'Soft Skills'),
 ]
  
 BATCH_CHOICES = [
@@ -196,6 +228,11 @@ BATCH_CHOICES = [
     ('June Batch', 'June Batch'),
     ('Sept Batch', 'Sept Batch'),
     ('Dec Batch', 'Dec Batch'),
+]
+
+ACCESS_TYPE_CHOICES = [
+    ('Demo Class (Slot Booking)', 'Demo Class'),
+    ('Full Course (Fully Paid)', 'Full Course'),
 ]
  
  
@@ -207,6 +244,11 @@ class LiveClass(models.Model):
     targetCourse = models.CharField(max_length=100, choices=COURSE_CHOICES)
     batchMonth = models.CharField(max_length=100, choices=BATCH_CHOICES)
     created_at = models.DateTimeField(auto_now_add=True)
+    accessType = models.CharField(
+        max_length=100,
+        choices=ACCESS_TYPE_CHOICES,
+        default='Demo Class (Slot Booking)'
+    )
  
  
 class RecordedClass(models.Model):
@@ -215,6 +257,11 @@ class RecordedClass(models.Model):
     duration = models.CharField(max_length=50, blank=True)
     targetCourse = models.CharField(max_length=100, choices=COURSE_CHOICES)
     batchMonth = models.CharField(max_length=100, choices=BATCH_CHOICES)
+    accessType = models.CharField(
+    max_length=100,
+    choices=ACCESS_TYPE_CHOICES,
+    default='Demo Class (Slot Booking)'
+)
     created_at = models.DateTimeField(auto_now_add=True)
  
  
@@ -224,4 +271,19 @@ class Resource(models.Model):
     description = models.TextField(blank=True)
     targetCourse = models.CharField(max_length=100, choices=COURSE_CHOICES)
     batchMonth = models.CharField(max_length=100, choices=BATCH_CHOICES)
+    accessType = models.CharField(
+    max_length=100,
+    choices=ACCESS_TYPE_CHOICES,
+    default='Demo Class (Slot Booking)'
+)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+    # models.py
+class Cart(models.Model):
+    email = models.EmailField()
+    course_id = models.IntegerField()
+    title = models.CharField(max_length=255)
+    price = models.CharField(max_length=50)
+    img = models.URLField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)

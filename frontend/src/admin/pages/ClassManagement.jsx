@@ -10,9 +10,9 @@ const ClassManagement = () => {
     const fetchAllData = async () => {
         try {
             const [liveRes, recRes, resRes] = await Promise.all([
-                fetch("http://192.168.1.49:8000/api/live/"),
-                fetch("http://192.168.1.49:8000/api/recorded/"),
-                fetch("http://192.168.1.49:8000/api/resource/")
+                fetch("http://192.168.1.37:8000/api/live/"),
+                fetch("http://192.168.1.37:8000/api/recorded/"),
+                fetch("http://192.168.1.37:8000/api/resource/")
             ]);
 
             const liveData = await liveRes.json();
@@ -67,10 +67,10 @@ const ClassManagement = () => {
     }, []);
     const [activeTab, setActiveTab] = useState('live'); // 'live', 'recorded', 'resource'
 
-    // Form States - Now includes both targetCourse and batchMonth
-    const [liveData, setLiveData] = useState({ topic: '', link: '', time: '', date: '', targetCourse: 'All Courses', batchMonth: 'All Batches' });
-    const [recordedData, setRecordedData] = useState({ title: '', videoLink: '', duration: '', targetCourse: 'All Courses', batchMonth: 'All Batches' });
-    const [resourceData, setResourceData] = useState({ title: '', driveLink: '', description: '', targetCourse: 'All Courses', batchMonth: 'All Batches' });
+    // Form States - Now includes targetCourse, batchMonth, and accessType
+    const [liveData, setLiveData] = useState({ topic: '', link: '', time: '', date: '', targetCourse: 'All Courses', batchMonth: 'All Batches', accessType: 'Demo Class (Slot Booking)' });
+    const [recordedData, setRecordedData] = useState({ title: '', videoLink: '', duration: '', targetCourse: 'All Courses', batchMonth: 'All Batches', accessType: 'Demo Class (Slot Booking)' });
+    const [resourceData, setResourceData] = useState({ title: '', driveLink: '', description: '', targetCourse: 'All Courses', batchMonth: 'All Batches', accessType: 'Demo Class (Slot Booking)' });
 
     // Mock Feed State
     const [feed, setFeed] = useState([
@@ -103,17 +103,19 @@ const ClassManagement = () => {
 
             if (activeTab === "live") {
                 if (!current.topic || !current.link) return alert("Required fields missing");
-                url = "http://192.168.1.49:8000/api/live/";
-                payload = current;
+                url = "http://192.168.1.37:8000/api/live/";
+                payload = { ...current };
+                if (!payload.date) delete payload.date;
+                if (!payload.time) delete payload.time;
             }
             else if (activeTab === "recorded") {
                 if (!current.title || !current.videoLink) return alert("Required fields missing");
-                url = "http://192.168.1.49:8000/api/recorded/";
+                url = "http://192.168.1.37:8000/api/recorded/";
                 payload = current;
             }
             else {
                 if (!current.title || !current.driveLink) return alert("Required fields missing");
-                url = "http://192.168.1.49:8000/api/resource/";
+                url = "http://192.168.1.37:8000/api/resource/";
                 payload = current;
             }
 
@@ -141,9 +143,9 @@ const ClassManagement = () => {
         try {
             let url = "";
 
-            if (type === "live") url = `http://192.168.1.49:8000/api/live-classes/${id}/`;
-            if (type === "recorded") url = `http://192.168.1.49:8000/api/recorded-classes/${id}/`;
-            if (type === "resource") url = `http://192.168.1.49:8000/api/resources/${id}/`;
+            if (type === "live") url = `http://192.168.1.37:8000/api/live-classes/${id}/`;
+            if (type === "recorded") url = `http://192.168.1.37:8000/api/recorded-classes/${id}/`;
+            if (type === "resource") url = `http://192.168.1.37:8000/api/resources/${id}/`;
 
             await fetch(url, {
                 method: "DELETE"
@@ -278,21 +280,40 @@ const ClassManagement = () => {
                             <div className="space-y-5 pt-6 border-t border-slate-100 mt-6">
 
                                 {/* Target Course Dropdown */}
-                                <div className="relative">
-                                    <label className="select-none text-[10px] font-bold text-slate-400 uppercase mb-1 block ml-1">Target Course</label>
-                                    <select
-                                        value={getCurrentData().targetCourse}
-                                        onChange={(e) => updateCurrentData('targetCourse', e.target.value)}
-                                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 outline-none text-sm font-black text-slate-700 appearance-none cursor-pointer"
-                                    >
-                                        <option>All Courses</option>
-                                        <option>React Full Stack Development</option>
-                                        <option>Java Full Stack</option>
-                                        <option>Python Development</option>
-                                        <option>MERN Stack</option>
-                                        <option>SQL & Data Analytics</option>
-                                    </select>
-                                    <ChevronDown size={16} className="absolute right-4 bottom-5 text-slate-400 pointer-events-none" />
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="relative">
+                                        <label className="select-none text-[10px] font-bold text-slate-400 uppercase mb-1 block ml-1">Target Course</label>
+                                        <select
+                                            value={getCurrentData().targetCourse}
+                                            onChange={(e) => updateCurrentData('targetCourse', e.target.value)}
+                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 outline-none text-sm font-black text-slate-700 appearance-none cursor-pointer"
+                                        >
+                                            <option>All Courses</option>
+                                            <option>React Full Stack Development</option>
+                                            <option>Software Development</option>
+                                            <option>Testing</option>
+                                            <option>UI/UX Design</option>
+                                            <option>DevOps</option>
+                                            <option>AI/ML</option>
+                                            <option>Data Science</option>
+                                            <option>Soft Skills</option>
+                                        </select>
+                                        <ChevronDown size={16} className="absolute right-4 bottom-5 text-slate-400 pointer-events-none" />
+                                    </div>
+
+                                    {/* Access Eligibility Dropdown */}
+                                    <div className="relative">
+                                        <label className="select-none text-[10px] font-bold text-slate-400 uppercase mb-1 block ml-1">Access Type</label>
+                                        <select
+                                            value={getCurrentData().accessType || 'Demo Class (Slot Booking)'}
+                                            onChange={(e) => updateCurrentData('accessType', e.target.value)}
+                                            className="w-full bg-indigo-50 border border-indigo-100 rounded-2xl p-4 outline-none text-sm font-black text-indigo-700 appearance-none cursor-pointer"
+                                        >
+                                            <option value="Demo Class (Slot Booking)">Demo Class</option>
+                                            <option value="Full Course (Fully Paid)">Full Course </option>
+                                        </select>
+                                        <ChevronDown size={16} className="absolute right-4 bottom-5 text-indigo-400 pointer-events-none" />
+                                    </div>
                                 </div>
 
                                 {/* Batch Month Pill UI */}
@@ -380,6 +401,11 @@ const ClassManagement = () => {
                                                     <span className="inline-flex items-center gap-1 bg-slate-50 border border-slate-100 text-[10px] font-bold text-slate-500 uppercase px-2 py-1 rounded-lg">
                                                         <Users size={10} className="text-emerald-400" /> {item.batchMonth}
                                                     </span>
+                                                    {item.accessType && (
+                                                        <span className="inline-flex items-center gap-1 bg-rose-50 border border-rose-100 text-[10px] font-bold text-rose-500 uppercase px-2 py-1 rounded-lg">
+                                                            <ShieldCheck size={10} className="text-rose-400" /> {item.accessType}
+                                                        </span>
+                                                    )}
                                                     {item.time && (
                                                         <span className="inline-flex items-center gap-1 bg-slate-50 border border-slate-100 text-[10px] font-bold text-slate-500 uppercase px-2 py-1 rounded-lg">
                                                             <Clock size={10} className="text-amber-400" /> {item.time}

@@ -34,10 +34,10 @@ const Sidebar = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="p-2 text-slate-400 relative">
+          {/* <button className="p-2 text-slate-400 relative">
             <Bell size={20} />
             <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"></span>
-          </button>
+          </button> */}
           <button
             onClick={toggleMenu}
             className={`p-2 rounded-xl transition-all duration-300 ${isMenuOpen ? 'bg-indigo-600 text-white rotate-90 shadow-lg' : 'bg-slate-50 text-slate-600'}`}

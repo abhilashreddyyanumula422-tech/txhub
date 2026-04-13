@@ -6,6 +6,7 @@ import Users from './pages/Users';
 import Tenants from './pages/Tenants'; // Create similar to Users
 import Settings from './pages/Settings'; // Create simple div\
 import ClassManagement from './pages/ClassManagement';
+import PaymentPage from './pages/payment';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
           <Route path="registerUser" element={<Tenants />} />
           <Route path="settings" element={<Settings />} />
           <Route path="broadcast" element={<ClassManagement />} />
+          <Route path="payment" element={<PaymentPage />} />
         </Route>
       </Routes>
     </AdminProvider>

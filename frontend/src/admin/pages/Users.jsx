@@ -15,7 +15,7 @@ const Users = () => {
     markAsSeen();
     const fetchUsers = async () => {
       try {
-        const response = await fetch('http://192.168.1.49:8000/api/enrollments/');
+        const response = await fetch('http://192.168.1.37:8000/api/enrollments/');
         const result = await response.json();
         const dataArray = Array.isArray(result) ? result : result.data;
 
@@ -34,7 +34,7 @@ const Users = () => {
           } else if (u.items && typeof u.items === "object") {
             itemsArray = [u.items];
           }
-          
+
           if (!Array.isArray(itemsArray)) itemsArray = [];
 
           const totalFee = Number(u.total_fee) || 0;
