@@ -49,7 +49,7 @@ const CartPage = () => {
                 onClick={() => navigate("/explore")}
                 className="text-blue-600 font-bold hover:underline flex items-center gap-1 group"
               >
-                Continue Shopping <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                Add more courses <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </button>
             )}
           </div>

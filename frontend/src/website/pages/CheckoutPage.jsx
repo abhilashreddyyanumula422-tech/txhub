@@ -131,10 +131,10 @@ const CheckoutPage = () => {
     <div className="min-h-screen bg-white font-sans text-slate-900">
 
       <main className="max-w-7xl mx-auto px-4 md:px-6 pt-32 pb-20">
-        <div className="grid lg:grid-cols-12 gap-12 items-start">
+        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-12 items-start">
 
           {/* LEFT COLUMN - FORM */}
-          <div className="lg:col-span-7 space-y-10">
+         <div className="w-full lg:col-span-7 space-y-8 lg:space-y-10">
             <header>
               <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Checkout</h1>
             </header>
@@ -168,7 +168,7 @@ const CheckoutPage = () => {
               </div>
 
               {/* Enrollment Mode Picker */}
-              <div className="grid md:grid-cols-3 gap-4 mt-6">
+             <div className="flex flex-col md:grid md:grid-cols-3 gap-4 mt-6">
                 {/* Full Payment */}
                 <button
                   onClick={() => setEnrollmentType('full')}
@@ -350,8 +350,8 @@ const CheckoutPage = () => {
           </div>
 
           {/* RIGHT COLUMN - SUMMARY */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white border-2 border-slate-50 shadow-[0_32px_64px_-16px_rgba(30,41,59,0.1)] rounded-[3rem] p-10 sticky top-32">
+          <div className="w-full lg:col-span-5 space-y-6">
+           <div className="bg-white border-2 border-slate-50 shadow-[0_32px_64px_-16px_rgba(30,41,59,0.1)] rounded-2xl lg:rounded-[3rem] p-5 lg:p-10 lg:sticky lg:top-32">
               <h2 className="text-2xl font-black italic text-slate-800 mb-10 tracking-tight flex items-center justify-between">
                 Order summary
                 <span className="p-2 bg-slate-50 rounded-full shrink-0">

@@ -319,7 +319,7 @@ const Navbar = () => {
                           className="flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-red-500 font-black hover:bg-red-50 transition-all text-sm mt-1"
                         >
                           <LogOut size={18} />
-                          Logout Account
+                          Logout
                         </button>
                       </div>
                     </div>
@@ -432,7 +432,7 @@ const Navbar = () => {
                     className="flex items-center justify-center gap-3 px-6 py-4 text-base font-black text-red-600 bg-red-50 rounded-2xl active:scale-95 transition-all"
                   >
                     <LogOut size={20} />
-                    Secure Logout
+                     Logout
                   </button>
                 </div>
               </div>
